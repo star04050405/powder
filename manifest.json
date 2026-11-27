@@ -1,0 +1,12 @@
+{
+  "name": "powder. 十一座雪场巡礼",
+  "short_name": "雪场巡礼",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#F4F7FA",
+  "theme_color": "#2E5A88",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

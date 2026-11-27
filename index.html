@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>powder. 十一座雪场巡礼</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Georgia,"Songti SC","Noto Serif SC",serif;background:#F4F7FA;color:#1F2D3D;line-height:1.9;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:0 22px 70px}
+/* 雪峰 hero */
+.hero{padding:60px 0 30px;text-align:center;border-bottom:1px solid #D8E1EA;position:relative;overflow:hidden}
+.peaks{font-size:.7rem;letter-spacing:.3em;color:#8AA6C4}
+h1{font-size:2.6rem;font-weight:400;margin:6px 0 2px;letter-spacing:.08em}
+h1 .p{color:#2E5A88}
+.sub{font-size:.82rem;color:#5E7188}
+.kick{font-size:.6rem;color:#8AA6C4;font-family:Courier New,monospace;letter-spacing:.36em;margin-top:8px}
+.band{display:flex;justify-content:center;gap:26px;padding:16px 0 4px}
+.bdit{text-align:center}
+.bdit .v{font-size:1.5rem;color:#2E5A88}
+.bdit .v.g{color:#4CAF88}
+.bdit .k{font-size:.58rem;color:#8AA6C4;letter-spacing:.2em;font-family:Courier New,monospace}
+/* 地图 */
+#map{height:400px;border-radius:10px;margin:18px 0 4px;border:1px solid #D8E1EA;z-index:1;background:#DCE6EE}
+.maptip{text-align:center;font-size:.6rem;color:#8AA6C4;margin-bottom:6px}
+/* 区 */
+.sect{padding:26px 0 0}
+.sh2{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.sh2 .rn{font-size:.62rem;color:#2E5A88;font-family:Courier New,monospace;letter-spacing:.3em}
+.sh2 h2{font-size:1.18rem;font-weight:400}
+.sh2 .rc{font-size:.66rem;color:#8AA6C4;font-family:Courier New,monospace}
+/* 卡 */
+.cards{display:grid;gap:10px;margin-top:12px}
+.cd{background:#FFFFFF;border:1px solid #D8E1EA;border-radius:8px;padding:14px 16px;transition:border-color .2s}
+.cd.stayed{border-color:#4CAF88;background:#F2FAF6}
+.cd.dreamed{border-color:#2E5A88}
+.cd .row1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cd .en{font-size:1.02rem;letter-spacing:.02em}
+.cd .cn{font-size:.78rem;color:#2E5A88}
+.cd .flags{margin-left:auto;display:flex;gap:5px}
+.cd .pill{font-size:.56rem;padding:2px 9px;border-radius:99px;font-family:Courier New,monospace;letter-spacing:.1em}
+.cd .pill.stay{background:#4CAF88;color:#fff}
+.cd .pill.dream{background:#fff;color:#2E5A88;border:1px solid #9DB6CC}
+.cd .loc{font-size:.72rem;color:#7C8FA3;margin-top:2px}
+.cd .chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.cd .chip{font-size:.58rem;color:#2E5A88;background:#EBF2F8;border-radius:4px;padding:2px 8px;letter-spacing:.06em}
+.cd .note{display:none;font-size:.78rem;color:#42536B;margin-top:8px;padding-top:8px;border-top:1px dashed #D8E1EA}
+.cd.open .note{display:block}
+.cd .acts{display:none;gap:8px;margin-top:10px}
+.cd.open .acts{display:flex}
+.ab{flex:1;border:1px solid #9DB6CC;background:#fff;border-radius:5px;padding:9px 0;font-size:.76rem;font-family:inherit;color:#5E7188;cursor:pointer;letter-spacing:.08em}
+.ab.on{background:#4CAF88;border-color:#4CAF88;color:#fff}
+.ab.dr.on{background:#fff;color:#2E5A88;border-color:#2E5A88}
+/* 徽章 */
+.badges{margin-top:36px;text-align:center;border-top:1px solid #D8E1EA;padding-top:26px}
+.badges h3{font-size:.9rem;font-weight:400;color:#5E7188;letter-spacing:.2em}
+.brow{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.bdg{width:88px;height:88px;border-radius:50%;border:1.5px solid #D8E1EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#B9C7D6;font-size:.58rem;font-family:Courier New,monospace;letter-spacing:.1em}
+.bdg .bi{font-size:1.3rem}
+.bdg.lit{border-color:#4CAF88;color:#2E5A88;background:#F2FAF6;box-shadow:0 4px 14px rgba(76,175,136,.22)}
+.foot{text-align:center;padding:36px 0 0;border-top:1px solid #D8E1EA;margin-top:44px}
+.foot p{font-size:.62rem;color:#8AA6C4;letter-spacing:.1em;line-height:2.4}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(16px);background:#1F2D3D;color:#F4F7FA;font-size:.78rem;padding:9px 20px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.leaflet-container{font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="hero">
+  <svg width="150" height="74" viewBox="0 0 150 74" style="margin:0 auto;display:block">
+  <polygon points="30,64 62,10 94,64" fill="#2E5A88"/>
+  <polygon points="62,10 72,28 52,28" fill="#fff"/>
+  <polygon points="94,64 118,22 144,64" fill="#8AA6C4"/>
+  <polygon points="118,22 126,36 110,36" fill="#fff"/>
+  <path d="M62,12 L66,24 C68,30 58,32 60,38 C62,44 70,44 68,50 C66,56 58,56 60,62" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <circle cx="60" cy="61" r="3" fill="#4CAF88"/>
+  <path d="M12,68 L138,68" stroke="#D8E1EA" stroke-width="2"/>
+</svg>
+  <h1><span class="p">POWDER.</span></h1>
+  <div class="kick">十一座雪场 · 六国 · 巡礼清单</div>
+  <div class="sub">从阿尔卑斯的冰川，到阿勒泰的粉雪——都值得一个开板的清晨</div>
+  <div class="band">
+   <div class="bdit"><div class="v" id="cStay">0</div><div class="k">已滑过</div></div>
+   <div class="bdit"><div class="v g" id="cDream">0</div><div class="k">在雪梦里</div></div>
+   <div class="bdit"><div class="v" id="cAll">11</div><div class="k">雪场</div></div>
+  </div>
+ </header>
+ <div id="map"></div>
+ <div class="maptip">金点 = 已滑过 · 描边 = 想去 · 点图跳卡</div>
+ <div id="listview"></div>
+
+ <div class="badges">
+  <h3>SEALS</h3>
+  <div class="brow" id="brow"></div>
+ </div>
+ <div class="foot">
+  <p>海拔/雪季/标签据雪场官网与官方统计页整理（2026-11）<br>道外野雪请结伴携带雪崩三件套 · 好好滑，别受伤<br><span style="color:#4CAF88">▲</span> powder</p>
+ </div>
+</div>
+<div id="toast"></div>
+<script src="data.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var KEY='powder_state';
+var S={stay:{},dream:{}};
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')||{stay:{},dream:{}}}catch(e){}
+function $(i){return document.getElementById(i)}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+var GRP=[['alps','阿尔卑斯 · ALPS'],['lapland','拉普兰 · LAPLAND'],['asia','亚洲粉雪 · ASIA']];
+$('listview').innerHTML=GRP.map(function(g){
+ var list=RESORTS.filter(function(x){return x.grp===g[0]});
+ return '<div class="sect"><div class="sh2"><span class="rn">'+g[1].split(' · ')[1]+'</span><h2>'+g[1].split(' · ')[0]+'</h2><span class="rc">'+list.length+' 座</span></div>'
+  +'<div class="cards">'+list.map(card).join('')+'</div></div>';
+}).join('');
+function card(x){
+ var i=RESORTS.indexOf(x);
+ var fl='';
+ if(S.stay[i])fl+='<span class="pill stay">✓ 滑过</span>';
+ else if(S.dream[i])fl+='<span class="pill dream">♡ 想去</span>';
+ return '<div class="cd'+(S.stay[i]?' stayed':(S.dream[i]?' dreamed':''))+'" id="cd'+i+'" onclick="toggle('+i+')">'
+  +'<div class="row1"><span class="en">'+x.en+'</span><span class="cn">'+x.cn+'</span><span class="flags">'+fl+'</span></div>'
+  +'<div class="loc">'+x.loc+(x.alt?' · '+x.alt:'')+(x.season?' · '+x.season:'')+'</div>'
+  +'<div class="chips">'+x.tags.map(function(t){return '<span class="chip">'+t+'</span>'}).join('')+'</div>'
+  +'<div class="note">'+x.d+'</div>'
+  +'<div class="acts"><button class="ab'+(S.stay[i]?' on':'')+'" onclick="mark(event,'+i+',\'stay\')">✓ 滑过</button>'
+  +'<button class="ab dr'+(S.dream[i]?' on':'')+'" onclick="mark(event,'+i+',\'dream\')">♡ 想去</button></div>'
+  +'</div>';
+}
+function rerender(){
+ $('listview').innerHTML=GRP.map(function(g){
+  var list=RESORTS.filter(function(x){return x.grp===g[0]});
+  return '<div class="sect"><div class="sh2"><span class="rn">'+g[1].split(' · ')[1]+'</span><h2>'+g[1].split(' · ')[0]+'</h2><span class="rc">'+list.length+' 座</span></div>'
+   +'<div class="cards">'+list.map(card).join('')+'</div></div>';
+ }).join('');
+ counts();badges();markers();
+}
+function toggle(i){$('cd'+i).classList.toggle('open')}
+function mark(e,i,which){
+ e.stopPropagation();
+ if(which==='stay'){if(S.stay[i]){delete S.stay[i]}else{S.stay[i]=1;delete S.dream[i]}}
+ else{if(S.dream[i]){delete S.dream[i]}else{S.dream[i]=1;delete S.stay[i]}}
+ save();rerender();
+ toast(which==='stay'?(S.stay[i]?'✓ '+RESORTS[i].cn+' · 滑过':'已取消'):(S.dream[i]?'♡ '+RESORTS[i].cn+' · 入梦':'已取消'));
+}
+function counts(){
+ $('cStay').textContent=Object.keys(S.stay).length;
+ $('cDream').textContent=Object.keys(S.dream).length;
+ $('cAll').textContent=RESORTS.length;
+}
+function badges(){
+ var g={alps:0,lapland:0,asia:0},tot=0;
+ RESORTS.forEach(function(x,i){if(S.stay[i]){g[x.grp]++;tot++}});
+ var defs=[
+  ['▲',g.alps>=RESORTS.filter(function(x){return x.grp==='alps'}).length,'阿尔卑斯全滑'],
+  ['☆',g.lapland>=RESORTS.filter(function(x){return x.grp==='lapland'}).length,'极光全滑'],
+  ['❆',g.asia>=RESORTS.filter(function(x){return x.grp==='asia'}).length,'亚洲粉雪'],
+  ['✦',tot>=RESORTS.length,'FREERIDER'],
+ ];
+ $('brow').innerHTML=defs.map(function(d){
+  return '<div class="bdg'+(d[1]?' lit':'')+'"><span class="bi">'+d[0]+'</span><span>'+d[2]+'</span></div>';
+ }).join('');
+}
+var map=null,mkrs=[];
+map=L.map('map',{zoomControl:false,attributionControl:false,worldCopyJump:true}).setView([42,45],2);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(map);
+function markers(){
+ mkrs.forEach(function(m){map.removeLayer(m)});mkrs=[];
+ RESORTS.forEach(function(x,i){
+  var m=L.circleMarker([x.lat,x.lng],{radius:S.stay[i]?7.5:5.5,color:S.stay[i]?'#4CAF88':(S.dream[i]?'#2E5A88':'#8AA6C4'),weight:1.6,fillColor:S.stay[i]?'#4CAF88':(S.dream[i]?'#C7D8E8':'#E3EBF2'),fillOpacity:.95}).addTo(map);
+  m.bindTooltip(x.cn+' · '+x.loc,{direction:'top',offset:[0,-4]});
+  m.on('click',function(){openCard(i)});
+  mkrs.push(m);
+ });
+}
+function openCard(i){
+ document.querySelectorAll('.cd.open').forEach(function(c){c.classList.remove('open')});
+ var el=$('cd'+i);el.classList.add('open');
+ setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'center'})},60);
+}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1500)}
+counts();badges();markers();
+</script>
+</body>
+</html>
